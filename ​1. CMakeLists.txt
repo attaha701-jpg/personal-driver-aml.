@@ -1,0 +1,34 @@
+cmake_minimum_required(VERSION 3.18)
+project(personal_driver LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Point AML_SDK_DIR to your local AndroidModLoader SDK headers (aml.h, mod.h)
+set(AML_SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/aml" CACHE PATH "Path to AML SDK")
+
+add_library(personal_driver SHARED
+    src/main.cpp
+)
+
+target_include_directories(personal_driver PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${AML_SDK_DIR}
+)
+
+# ARM32 (GTA SA Android 2.00) visibility & strip flags
+target_compile_options(personal_driver PRIVATE
+    -ffunction-sections
+    -fdata-sections
+    -fvisibility=hidden
+)
+
+target_link_libraries(personal_driver PRIVATE
+    log
+    dl
+)
+
+target_link_options(personal_driver PRIVATE
+    -Wl,--gc-sections
+    -Wl,--no-undefined
+)
